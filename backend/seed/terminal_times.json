@@ -1,0 +1,302 @@
+[
+  {
+    "airport_code": "ORD",
+    "terminal": "T1",
+    "day_of_week": "Monday",
+    "hour": 7,
+    "security_wait_min": 28,
+    "walking_time_min": 12,
+    "recommended_buffer_min": 25,
+    "description": "ORD Terminal 1, Monday early morning rush, domestic flights, heavy security lines, TSA PreCheck available"
+  },
+  {
+    "airport_code": "ORD",
+    "terminal": "T1",
+    "day_of_week": "Monday",
+    "hour": 14,
+    "security_wait_min": 15,
+    "walking_time_min": 10,
+    "recommended_buffer_min": 18,
+    "description": "ORD Terminal 1, Monday afternoon off-peak, moderate crowds, quick security processing"
+  },
+  {
+    "airport_code": "ORD",
+    "terminal": "T3",
+    "day_of_week": "Friday",
+    "hour": 17,
+    "security_wait_min": 35,
+    "walking_time_min": 14,
+    "recommended_buffer_min": 30,
+    "description": "ORD Terminal 3, Friday evening rush, weekend travelers, very long security lines, American Airlines hub"
+  },
+  {
+    "airport_code": "ORD",
+    "terminal": "T5",
+    "day_of_week": "Sunday",
+    "hour": 16,
+    "security_wait_min": 30,
+    "walking_time_min": 15,
+    "recommended_buffer_min": 28,
+    "description": "ORD Terminal 5, Sunday afternoon international departures, customs and longer walks, crowded check-in"
+  },
+  {
+    "airport_code": "LAX",
+    "terminal": "TB",
+    "day_of_week": "Wednesday",
+    "hour": 8,
+    "security_wait_min": 32,
+    "walking_time_min": 12,
+    "recommended_buffer_min": 28,
+    "description": "LAX Tom Bradley International Terminal, Wednesday morning, international departures, long security queues"
+  },
+  {
+    "airport_code": "LAX",
+    "terminal": "T4",
+    "day_of_week": "Thursday",
+    "hour": 11,
+    "security_wait_min": 20,
+    "walking_time_min": 9,
+    "recommended_buffer_min": 20,
+    "description": "LAX Terminal 4, Thursday mid-morning, American Airlines domestic, moderate crowds"
+  },
+  {
+    "airport_code": "LAX",
+    "terminal": "T2",
+    "day_of_week": "Saturday",
+    "hour": 6,
+    "security_wait_min": 22,
+    "walking_time_min": 8,
+    "recommended_buffer_min": 22,
+    "description": "LAX Terminal 2, Saturday early morning, Delta domestic, pre-dawn rush for east coast flights"
+  },
+  {
+    "airport_code": "JFK",
+    "terminal": "T1",
+    "day_of_week": "Tuesday",
+    "hour": 19,
+    "security_wait_min": 25,
+    "walking_time_min": 13,
+    "recommended_buffer_min": 25,
+    "description": "JFK Terminal 1, Tuesday evening, international departures to Europe, moderate security, long walks to gates"
+  },
+  {
+    "airport_code": "JFK",
+    "terminal": "T4",
+    "day_of_week": "Friday",
+    "hour": 15,
+    "security_wait_min": 28,
+    "walking_time_min": 11,
+    "recommended_buffer_min": 26,
+    "description": "JFK Terminal 4, Friday afternoon, Delta hub, weekend getaway crowds, checked bag lines"
+  },
+  {
+    "airport_code": "JFK",
+    "terminal": "T5",
+    "day_of_week": "Sunday",
+    "hour": 10,
+    "security_wait_min": 18,
+    "walking_time_min": 8,
+    "recommended_buffer_min": 18,
+    "description": "JFK Terminal 5, Sunday morning, JetBlue domestic, efficient security, compact terminal layout"
+  },
+  {
+    "airport_code": "SFO",
+    "terminal": "T1",
+    "day_of_week": "Monday",
+    "hour": 6,
+    "security_wait_min": 20,
+    "walking_time_min": 9,
+    "recommended_buffer_min": 20,
+    "description": "SFO Terminal 1, Monday early morning, business travelers, efficient TSA PreCheck lanes"
+  },
+  {
+    "airport_code": "SFO",
+    "terminal": "TI",
+    "day_of_week": "Thursday",
+    "hour": 20,
+    "security_wait_min": 25,
+    "walking_time_min": 14,
+    "recommended_buffer_min": 25,
+    "description": "SFO International Terminal, Thursday evening, Asia-Pacific departures, long walks to boarding area G"
+  },
+  {
+    "airport_code": "SFO",
+    "terminal": "T2",
+    "day_of_week": "Wednesday",
+    "hour": 12,
+    "security_wait_min": 12,
+    "walking_time_min": 7,
+    "recommended_buffer_min": 15,
+    "description": "SFO Terminal 2, Wednesday noon, light crowds, quick security, short walk to gates"
+  },
+  {
+    "airport_code": "ATL",
+    "terminal": "T-N",
+    "day_of_week": "Monday",
+    "hour": 8,
+    "security_wait_min": 25,
+    "walking_time_min": 18,
+    "recommended_buffer_min": 28,
+    "description": "ATL North Terminal, Monday morning rush, Delta hub, very long walks via train to concourses, heavy business travel"
+  },
+  {
+    "airport_code": "ATL",
+    "terminal": "T-S",
+    "day_of_week": "Friday",
+    "hour": 16,
+    "security_wait_min": 30,
+    "walking_time_min": 20,
+    "recommended_buffer_min": 32,
+    "description": "ATL South Terminal, Friday afternoon, international and domestic mix, train to concourse E/F, holiday weekend rush"
+  },
+  {
+    "airport_code": "ATL",
+    "terminal": "T-N",
+    "day_of_week": "Wednesday",
+    "hour": 13,
+    "security_wait_min": 18,
+    "walking_time_min": 15,
+    "recommended_buffer_min": 22,
+    "description": "ATL North Terminal, Wednesday early afternoon, moderate domestic traffic, concourse B walkable"
+  },
+  {
+    "airport_code": "DFW",
+    "terminal": "TD",
+    "day_of_week": "Tuesday",
+    "hour": 9,
+    "security_wait_min": 22,
+    "walking_time_min": 14,
+    "recommended_buffer_min": 24,
+    "description": "DFW Terminal D, Tuesday morning, American Airlines international, Skylink train between terminals, moderate security"
+  },
+  {
+    "airport_code": "DFW",
+    "terminal": "TC",
+    "day_of_week": "Saturday",
+    "hour": 11,
+    "security_wait_min": 16,
+    "walking_time_min": 11,
+    "recommended_buffer_min": 18,
+    "description": "DFW Terminal C, Saturday late morning, leisure travelers, American domestic, moderate crowds"
+  },
+  {
+    "airport_code": "DEN",
+    "terminal": "East",
+    "day_of_week": "Sunday",
+    "hour": 14,
+    "security_wait_min": 28,
+    "walking_time_min": 13,
+    "recommended_buffer_min": 26,
+    "description": "DEN East Security, Sunday afternoon return rush, long train ride to concourse B/C, ski season crowds"
+  },
+  {
+    "airport_code": "DEN",
+    "terminal": "West",
+    "day_of_week": "Thursday",
+    "hour": 7,
+    "security_wait_min": 22,
+    "walking_time_min": 11,
+    "recommended_buffer_min": 22,
+    "description": "DEN West Security, Thursday morning, business and United hub traffic, concourse A access"
+  },
+  {
+    "airport_code": "SEA",
+    "terminal": "Main",
+    "day_of_week": "Friday",
+    "hour": 18,
+    "security_wait_min": 20,
+    "walking_time_min": 12,
+    "recommended_buffer_min": 22,
+    "description": "SEA Main Terminal, Friday evening, Alaska Airlines hub, weekend departure rush, North satellite accessible"
+  },
+  {
+    "airport_code": "SEA",
+    "terminal": "N",
+    "day_of_week": "Monday",
+    "hour": 5,
+    "security_wait_min": 12,
+    "walking_time_min": 15,
+    "recommended_buffer_min": 18,
+    "description": "SEA North Satellite, Monday pre-dawn, minimal crowds but long walk via underground train"
+  },
+  {
+    "airport_code": "ORD",
+    "terminal": "T2",
+    "day_of_week": "Thursday",
+    "hour": 10,
+    "security_wait_min": 18,
+    "walking_time_min": 8,
+    "recommended_buffer_min": 18,
+    "description": "ORD Terminal 2, Thursday mid-morning, Delta domestic, moderate security, compact terminal"
+  },
+  {
+    "airport_code": "LAX",
+    "terminal": "T1",
+    "day_of_week": "Sunday",
+    "hour": 15,
+    "security_wait_min": 25,
+    "walking_time_min": 8,
+    "recommended_buffer_min": 22,
+    "description": "LAX Terminal 1, Sunday afternoon, Southwest Airlines, families returning from weekend trips, checked bags"
+  },
+  {
+    "airport_code": "JFK",
+    "terminal": "T8",
+    "day_of_week": "Wednesday",
+    "hour": 12,
+    "security_wait_min": 20,
+    "walking_time_min": 10,
+    "recommended_buffer_min": 20,
+    "description": "JFK Terminal 8, Wednesday noon, American Airlines domestic and short-haul, moderate security, midday lull"
+  },
+  {
+    "airport_code": "SFO",
+    "terminal": "T3",
+    "day_of_week": "Friday",
+    "hour": 16,
+    "security_wait_min": 22,
+    "walking_time_min": 10,
+    "recommended_buffer_min": 22,
+    "description": "SFO Terminal 3, Friday afternoon, United Airlines hub, tech workers heading home for weekend, checked bags common"
+  },
+  {
+    "airport_code": "ATL",
+    "terminal": "T-N",
+    "day_of_week": "Saturday",
+    "hour": 9,
+    "security_wait_min": 22,
+    "walking_time_min": 16,
+    "recommended_buffer_min": 24,
+    "description": "ATL North Terminal, Saturday morning, leisure and family travelers, moderate security, train to concourse C/D"
+  },
+  {
+    "airport_code": "ORD",
+    "terminal": "T1",
+    "day_of_week": "Friday",
+    "hour": 6,
+    "security_wait_min": 32,
+    "walking_time_min": 12,
+    "recommended_buffer_min": 28,
+    "description": "ORD Terminal 1, Friday early morning, United hub, heavy business rush, 3 checked bags average, TSA CLEAR lanes busy"
+  },
+  {
+    "airport_code": "DEN",
+    "terminal": "East",
+    "day_of_week": "Friday",
+    "hour": 15,
+    "security_wait_min": 30,
+    "walking_time_min": 14,
+    "recommended_buffer_min": 28,
+    "description": "DEN East Security, Friday afternoon, ski weekend rush, families with equipment, long queues at bag drop"
+  },
+  {
+    "airport_code": "SEA",
+    "terminal": "S",
+    "day_of_week": "Wednesday",
+    "hour": 11,
+    "security_wait_min": 14,
+    "walking_time_min": 10,
+    "recommended_buffer_min": 16,
+    "description": "SEA South Satellite, Wednesday late morning, off-peak midweek, quick security, moderate walk"
+  }
+]

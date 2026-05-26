@@ -1,0 +1,1403 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Terminal Timing — AI Airport Departure Agent">
+  <div class="app" id="app">
+
+    <!-- ═══ Header ═══════════════════════════════════════════════════════ -->
+    <header class="header glass-card-static animate-slide-up">
+      <div class="header-left">
+        <h1 class="header-title">
+          <span class="header-icon">✈</span>
+          <span class="gradient-text">Terminal Timing</span>
+        </h1>
+        <span class="header-subtitle">Autonomous Departure Agent</span>
+      </div>
+      <div class="header-right">
+        <div class="badge badge-info" id="status-badge">
+          <span class="badge-dot-pulse"></span>
+          <span id="status-text">Ready</span>
+        </div>
+        <div class="connection-indicator" id="connection-indicator">
+          <span class="conn-dot" id="conn-dot"></span>
+          <span class="text-muted font-mono" id="conn-text" style="font-size:11px;">Disconnected</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ Main Dashboard Grid ══════════════════════════════════════════ -->
+    <main class="dashboard">
+
+      <!-- ─── Left Column: Flight Info ─────────────────────────────────── -->
+      <section class="column column-left">
+
+        <!-- Flight Card -->
+        <div class="glass-card flight-card animate-slide-up delay-1" id="flight-card">
+          <div class="card-header">
+            <span class="card-label">FLIGHT INFO</span>
+            <span class="badge badge-info" id="flight-status-badge" style="display:none;">
+              <span class="badge-dot-pulse"></span>
+              <span id="flight-status-text">On Time</span>
+            </span>
+          </div>
+
+          <!-- Empty state -->
+          <div class="flight-empty" id="flight-empty">
+            <div class="flight-empty-icon animate-float">✈</div>
+            <p class="text-secondary">Upload a boarding pass to begin tracking</p>
+          </div>
+
+          <!-- Populated state -->
+          <div class="flight-info" id="flight-info" style="display:none;">
+            <div class="flight-route">
+              <div class="airport-code" id="origin-code">---</div>
+              <div class="route-line">
+                <div class="route-dots"></div>
+                <div class="route-plane">✈</div>
+                <div class="route-dots"></div>
+              </div>
+              <div class="airport-code" id="dest-code">---</div>
+            </div>
+            <div class="flight-details">
+              <div class="detail-row">
+                <span class="detail-label">Flight</span>
+                <span class="detail-value font-mono" id="flight-number">—</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Airline</span>
+                <span class="detail-value" id="airline-name">—</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Departure</span>
+                <span class="detail-value font-mono" id="departure-time">—</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Gate</span>
+                <span class="detail-value font-mono" id="gate-info">—</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Terminal</span>
+                <span class="detail-value font-mono" id="terminal-info">—</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Checked Bags</span>
+                <span class="detail-value" id="baggage-info">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Card -->
+        <div class="glass-card checklist-card animate-slide-up delay-2" id="checklist-card">
+          <div class="card-header">
+            <span class="card-label">DEPARTURE CHECKLIST</span>
+          </div>
+          <div class="checklist">
+            <div class="check-item" id="check-security">
+              <span class="check-icon">○</span>
+              <span class="check-label">Security Wait</span>
+              <span class="check-value font-mono text-muted" id="check-security-val">—</span>
+            </div>
+            <div class="check-item" id="check-walking">
+              <span class="check-icon">○</span>
+              <span class="check-label">Terminal Walk</span>
+              <span class="check-value font-mono text-muted" id="check-walking-val">—</span>
+            </div>
+            <div class="check-item" id="check-buffer">
+              <span class="check-icon">○</span>
+              <span class="check-label">Safety Buffer</span>
+              <span class="check-value font-mono text-muted" id="check-buffer-val">—</span>
+            </div>
+            <div class="check-item" id="check-drive">
+              <span class="check-icon">○</span>
+              <span class="check-label">Drive Time</span>
+              <span class="check-value font-mono text-muted" id="check-drive-val">—</span>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border-subtle);margin:8px 0;" />
+            <div class="check-item check-total">
+              <span class="check-icon">◎</span>
+              <span class="check-label">Leave By</span>
+              <span class="check-value font-mono gradient-text" id="check-leave-by">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Center Column: Route & Timeline ──────────────────────────── -->
+      <section class="column column-center">
+
+        <!-- Route Panel -->
+        <div class="glass-card route-panel animate-slide-up delay-2" id="route-panel">
+          <div class="card-header">
+            <span class="card-label">ROUTE STATUS</span>
+            <span class="font-mono text-muted" style="font-size:11px;" id="route-timestamp">—</span>
+          </div>
+
+          <div class="eta-display" id="eta-display">
+            <div class="eta-label text-muted">ESTIMATED DRIVE</div>
+            <div class="eta-value gradient-text" id="eta-value">— min</div>
+          </div>
+
+          <div class="traffic-bar-container">
+            <div class="traffic-label-row">
+              <span class="text-muted" style="font-size:12px;">Traffic</span>
+              <span class="font-mono" style="font-size:12px;" id="traffic-level-text">—</span>
+            </div>
+            <div class="traffic-bar">
+              <div class="traffic-bar-fill" id="traffic-bar-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="route-stats">
+            <div class="route-stat">
+              <span class="route-stat-label text-muted">Distance</span>
+              <span class="route-stat-value font-mono" id="route-distance">— mi</span>
+            </div>
+            <div class="route-stat">
+              <span class="route-stat-label text-muted">API Calls</span>
+              <span class="route-stat-value font-mono" id="route-api-calls">0</span>
+            </div>
+          </div>
+
+          <!-- Departure threshold alert -->
+          <div class="leave-now-alert" id="leave-now-alert" style="display:none;">
+            <div class="leave-now-icon">🚨</div>
+            <div class="leave-now-text">LEAVE NOW</div>
+            <div class="leave-now-sub" id="leave-now-sub">Departure threshold breached</div>
+          </div>
+        </div>
+
+        <!-- Sleep / Next Check Indicator -->
+        <div class="glass-card sleep-card animate-slide-up delay-3" id="sleep-card">
+          <div class="card-header">
+            <span class="card-label">MONITORING</span>
+          </div>
+          <div class="sleep-content" id="sleep-content">
+            <div class="sleep-icon" id="sleep-icon">⏳</div>
+            <div class="sleep-message text-secondary" id="sleep-message">Waiting for tracking to start...</div>
+            <div class="sleep-countdown font-mono" id="sleep-countdown" style="display:none;">
+              Next check in: <span id="countdown-value">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Right Column: Agent Log ──────────────────────────────────── -->
+      <section class="column column-right">
+        <div class="glass-card agent-log-card animate-slide-right delay-3" id="agent-log-card">
+          <div class="card-header">
+            <span class="card-label">AGENT LOG</span>
+            <span class="badge badge-info" style="font-size:10px;">
+              <span class="badge-dot-pulse"></span> LIVE
+            </span>
+          </div>
+          <div class="agent-log" id="agent-log">
+            <div class="log-entry log-system animate-fade-in">
+              <span class="log-time font-mono">—</span>
+              <span class="log-icon">🔌</span>
+              <span class="log-message">Agent ready. Upload a boarding pass or try the demo to begin.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══ Footer / Action Bar ═════════════════════════════════════════ -->
+    <footer class="footer glass-card-static animate-slide-up delay-4">
+      <div class="footer-actions">
+        <button class="btn btn-primary btn-lg" id="btn-upload" onclick="document.getElementById('upload-dialog').showModal()">
+          📷 Upload Boarding Pass
+        </button>
+        <button class="btn btn-secondary" id="btn-demo" onclick="startDemo()">
+          🎮 Try Demo
+        </button>
+      </div>
+      <div class="footer-status">
+        <span class="text-muted" style="font-size:11px;">Powered by</span>
+        <span class="font-mono" style="font-size:11px;color:var(--accent-blue);">Gemini + Antigravity SDK</span>
+      </div>
+    </footer>
+
+    <!-- ═══ Upload Modal ════════════════════════════════════════════════ -->
+    <dialog id="upload-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="gradient-text">Upload Boarding Pass</h2>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('upload-dialog').close()">✕</button>
+        </div>
+
+        <form id="upload-form" class="modal-body">
+          <!-- Drop Zone -->
+          <div class="drop-zone" id="drop-zone">
+            <div class="drop-zone-content" id="drop-zone-content">
+              <div class="drop-icon">📄</div>
+              <p class="text-secondary">Drag & drop your boarding pass here</p>
+              <p class="text-muted" style="font-size:12px;">or click to browse</p>
+            </div>
+            <img id="file-preview" class="file-preview" style="display:none;" alt="Preview" />
+            <input type="file" id="file-input" accept="image/*,.pdf" style="display:none;" />
+          </div>
+
+          <!-- Processing state -->
+          <div id="upload-processing" style="display:none;" class="processing-state">
+            <div class="shimmer processing-bar"></div>
+            <p class="text-secondary" style="text-align:center;margin-top:12px;">
+              ✨ Analyzing with Gemini Vision...
+            </p>
+          </div>
+
+          <!-- Phone number -->
+          <div class="form-group">
+            <label class="form-label" for="phone-input">Phone for alerts (optional)</label>
+            <input type="tel" id="phone-input" class="input" placeholder="+1 555 123 4567" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;" id="upload-submit">
+            Upload & Extract
+          </button>
+        </form>
+      </div>
+    </dialog>
+
+  </div>
+</Layout>
+
+<style>
+  /* ═══ App Layout ═══════════════════════════════════════════════════════ */
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
+  /* ─── Header ──────────────────────────────────────────────────────── */
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-xl);
+  }
+
+  .header-left { display: flex; align-items: center; gap: var(--space-md); }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+  }
+
+  .header-icon {
+    font-size: 24px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .header-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .connection-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .conn-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--status-error);
+    transition: background var(--transition-base);
+  }
+
+  .conn-dot.connected { background: var(--status-success); }
+
+  /* ─── Dashboard Grid ──────────────────────────────────────────────── */
+
+  .dashboard {
+    display: grid;
+    grid-template-columns: 300px 1fr 380px;
+    gap: var(--space-md);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-height: 0;
+  }
+
+  /* ─── Card Header ─────────────────────────────────────────────────── */
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ─── Flight Card ─────────────────────────────────────────────────── */
+
+  .flight-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2xl);
+    gap: var(--space-md);
+    min-height: 200px;
+  }
+
+  .flight-empty-icon {
+    font-size: 48px;
+    opacity: 0.3;
+  }
+
+  .flight-info { padding: var(--space-lg); }
+
+  .flight-route {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    padding: var(--space-md) 0 var(--space-lg);
+  }
+
+  .airport-code {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+
+  .route-line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    max-width: 120px;
+  }
+
+  .route-dots {
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(
+      to right,
+      var(--text-muted) 0, var(--text-muted) 4px,
+      transparent 4px, transparent 8px
+    );
+  }
+
+  .route-plane {
+    font-size: 16px;
+    color: var(--accent-blue);
+    animation: float 2s ease-in-out infinite;
+  }
+
+  .flight-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .detail-label { color: var(--text-muted); font-size: 13px; }
+  .detail-value { font-size: 13px; font-weight: 500; }
+
+  /* ─── Checklist ───────────────────────────────────────────────────── */
+
+  .checklist { padding: var(--space-md) var(--space-lg); }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+  }
+
+  .check-icon {
+    font-size: 14px;
+    color: var(--text-muted);
+    width: 20px;
+    text-align: center;
+  }
+
+  .check-icon.checked { color: var(--status-success); }
+
+  .check-label { flex: 1; font-size: 13px; }
+  .check-value { font-size: 13px; }
+
+  .check-total {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ─── Route Panel ─────────────────────────────────────────────────── */
+
+  .route-panel { overflow: hidden; }
+
+  .eta-display {
+    padding: var(--space-xl) var(--space-lg) var(--space-md);
+    text-align: center;
+  }
+
+  .eta-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .eta-value {
+    font-size: 48px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    line-height: 1.1;
+  }
+
+  .traffic-bar-container { padding: 0 var(--space-lg) var(--space-md); }
+
+  .traffic-label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .traffic-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+  }
+
+  .traffic-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--accent-gradient);
+    transition: width 0.8s ease, background 0.5s ease;
+  }
+
+  .traffic-bar-fill.heavy {
+    background: linear-gradient(90deg, var(--status-warning), var(--status-error));
+  }
+
+  .route-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .route-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-md);
+    gap: 2px;
+  }
+
+  .route-stat:first-child { border-right: 1px solid var(--border-subtle); }
+
+  .route-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .route-stat-value { font-size: 15px; font-weight: 600; }
+
+  .leave-now-alert {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-lg);
+    margin: var(--space-md);
+    background: var(--status-error-bg);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: var(--radius-md);
+    animation: urgentPulse 1.5s ease-in-out infinite;
+  }
+
+  .leave-now-icon { font-size: 32px; }
+  .leave-now-text {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--status-error);
+    letter-spacing: 0.1em;
+  }
+  .leave-now-sub { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+
+  /* ─── Sleep Card ──────────────────────────────────────────────────── */
+
+  .sleep-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-xl);
+    gap: var(--space-sm);
+  }
+
+  .sleep-icon { font-size: 32px; }
+  .sleep-message { text-align: center; font-size: 13px; }
+  .sleep-countdown { font-size: 15px; color: var(--status-sleep); }
+
+  /* ─── Agent Log ───────────────────────────────────────────────────── */
+
+  .agent-log-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    max-height: calc(100vh - 180px);
+  }
+
+  .agent-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .log-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.5;
+    transition: background var(--transition-fast);
+  }
+
+  .log-entry:hover { background: var(--bg-surface-hover); }
+
+  .log-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 55px;
+  }
+
+  .log-icon {
+    font-size: 14px;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .log-message {
+    flex: 1;
+    word-break: break-word;
+  }
+
+  .log-tool-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    background: var(--status-info-bg);
+    color: var(--status-info);
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    margin-right: 6px;
+  }
+
+  .log-details {
+    margin-top: 4px;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.3);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 120px;
+    overflow-y: auto;
+    cursor: pointer;
+  }
+
+  .log-entry.log-alert {
+    background: var(--status-warning-bg);
+    border-left: 2px solid var(--status-warning);
+  }
+
+  .log-entry.log-error {
+    background: var(--status-error-bg);
+    border-left: 2px solid var(--status-error);
+  }
+
+  .log-entry.log-system {
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  /* ─── Confirmation Card (injected into agent log) ─────────────────── */
+
+  .confirm-card {
+    margin: var(--space-sm);
+    padding: var(--space-lg);
+    background: var(--accent-gradient-subtle);
+    border: 1px solid var(--border-glow);
+    border-radius: var(--radius-md);
+    animation: slideUp 0.3s ease;
+  }
+
+  .confirm-card h3 {
+    font-size: 15px;
+    margin-bottom: var(--space-md);
+  }
+
+  .confirm-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .confirm-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .confirm-field label { color: var(--text-muted); }
+
+  .confirm-field input {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 4px 8px;
+    width: 140px;
+    text-align: right;
+  }
+
+  /* ─── Footer ──────────────────────────────────────────────────────── */
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-xl);
+  }
+
+  .footer-actions {
+    display: flex;
+    gap: var(--space-md);
+  }
+
+  .footer-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ─── Modal ───────────────────────────────────────────────────────── */
+
+  .modal-content { padding: var(--space-xl); }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-xl);
+  }
+
+  .modal-header h2 { font-size: 20px; }
+
+  .drop-zone {
+    border: 2px dashed var(--border-medium);
+    border-radius: var(--radius-lg);
+    padding: var(--space-2xl);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--transition-base), background var(--transition-base);
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent-indigo);
+    background: rgba(99,102,241,0.05);
+  }
+
+  .drop-icon { font-size: 40px; margin-bottom: var(--space-sm); opacity: 0.5; }
+
+  .file-preview {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: var(--radius-md);
+    object-fit: contain;
+  }
+
+  .processing-state { padding: var(--space-lg) 0; }
+
+  .processing-bar {
+    height: 4px;
+    border-radius: var(--radius-full);
+  }
+
+  .form-group {
+    margin-top: var(--space-lg);
+  }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  /* ─── Responsive ──────────────────────────────────────────────────── */
+
+  @media (max-width: 1100px) {
+    .dashboard {
+      grid-template-columns: 1fr 1fr;
+    }
+    .column-right {
+      grid-column: 1 / -1;
+    }
+    .agent-log-card {
+      max-height: 400px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .dashboard {
+      grid-template-columns: 1fr;
+    }
+    .header {
+      flex-direction: column;
+      gap: var(--space-sm);
+      text-align: center;
+    }
+    .header-right {
+      justify-content: center;
+    }
+    .footer {
+      flex-direction: column;
+      gap: var(--space-md);
+      text-align: center;
+    }
+    .footer-actions {
+      flex-direction: column;
+      width: 100%;
+    }
+    .footer-actions .btn { width: 100%; }
+    .agent-log-card { max-height: 350px; }
+    .eta-value { font-size: 36px; }
+  }
+</style>
+
+<script>
+  // ═══════════════════════════════════════════════════════════════════════
+  // Terminal Timing — Client-Side JavaScript
+  // ═══════════════════════════════════════════════════════════════════════
+
+  const API_BASE = 'http://localhost:8000';
+  let currentSessionId = null;
+  let ws = null;
+  let reconnectAttempts = 0;
+  let maxReconnectAttempts = 10;
+  let autoScroll = true;
+  let countdownInterval = null;
+
+  // ── DOM Refs ──────────────────────────────────────────────────────────
+
+  const agentLog = document.getElementById('agent-log');
+  const statusBadge = document.getElementById('status-badge');
+  const statusText = document.getElementById('status-text');
+  const connDot = document.getElementById('conn-dot');
+  const connText = document.getElementById('conn-text');
+
+  // ── WebSocket Manager ─────────────────────────────────────────────────
+
+  function connectWebSocket(sessionId) {
+    if (ws) { ws.close(); }
+    currentSessionId = sessionId;
+
+    const wsUrl = `ws://localhost:8000/ws/${sessionId}`;
+    ws = new WebSocket(wsUrl);
+
+    ws.onopen = () => {
+      reconnectAttempts = 0;
+      connDot.classList.add('connected');
+      connText.textContent = 'Connected';
+      appendLog('system', '🔌', 'WebSocket connected to agent');
+    };
+
+    ws.onclose = () => {
+      connDot.classList.remove('connected');
+      connText.textContent = 'Disconnected';
+
+      if (reconnectAttempts < maxReconnectAttempts) {
+        const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
+        reconnectAttempts++;
+        setTimeout(() => connectWebSocket(sessionId), delay);
+      }
+    };
+
+    ws.onerror = () => {
+      appendLog('error', '❌', 'WebSocket connection error');
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        handleEvent(data);
+      } catch (e) {
+        console.error('Failed to parse WebSocket message:', e);
+      }
+    };
+  }
+
+  // ── Event Router ──────────────────────────────────────────────────────
+
+  function handleEvent(event) {
+    const { type, data, timestamp } = event;
+
+    switch (type) {
+      case 'session_start':
+        handleSessionStart(data);
+        break;
+      case 'thought':
+        handleThought(data, timestamp);
+        break;
+      case 'tool_call':
+        handleToolCall(data, timestamp);
+        break;
+      case 'tool_result':
+        handleToolResult(data, timestamp);
+        break;
+      case 'status_update':
+        handleStatusUpdate(data, timestamp);
+        break;
+      case 'alert':
+        handleAlert(data, timestamp);
+        break;
+      case 'error':
+        handleError(data, timestamp);
+        break;
+      case 'confirm_request':
+        handleConfirmRequest(data, timestamp);
+        break;
+      case 'sleep':
+        handleSleep(data, timestamp);
+        break;
+      default:
+        appendLog('system', '📦', `Unknown event: ${type}`);
+    }
+  }
+
+  // ── Event Handlers ────────────────────────────────────────────────────
+
+  function handleSessionStart(data) {
+    updateStatus('tracking', 'Tracking');
+    appendLog('system', '🚀', 'Agent session started');
+  }
+
+  function handleThought(data, ts) {
+    const text = typeof data === 'string' ? data : (data?.text || JSON.stringify(data));
+    if (text && text.trim()) {
+      appendLog('thought', '🤔', text, ts);
+    }
+  }
+
+  function handleToolCall(data, ts) {
+    const name = data?.name || 'unknown';
+    const args = data?.args || {};
+    const argsStr = Object.entries(args)
+      .map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`)
+      .join(', ');
+
+    appendLog('tool_call', '🔧',
+      `<span class="log-tool-badge">${name}</span> ${argsStr}`,
+      ts,
+      JSON.stringify(args, null, 2)
+    );
+  }
+
+  function handleToolResult(data, ts) {
+    const result = data?.result || data || '';
+    const resultStr = typeof result === 'string' ? result : JSON.stringify(result);
+
+    // Try to parse and extract useful info
+    try {
+      const parsed = JSON.parse(resultStr.replace(/^\[DEMO[^\]]*\]\s*/i, ''));
+      updateDashboardFromResult(parsed);
+    } catch {}
+
+    appendLog('tool_result', '✅', resultStr.substring(0, 200), ts,
+      resultStr.length > 200 ? resultStr : null);
+  }
+
+  function handleStatusUpdate(data, ts) {
+    if (data?.status) {
+      const statusMap = {
+        'tracking': ['tracking', 'Tracking'],
+        'sleeping': ['sleep', 'Sleeping'],
+        'alerting': ['warning', 'Alerting!'],
+        'completed': ['success', 'Complete'],
+        'aborted': ['error', 'Aborted'],
+      };
+      const [badge, text] = statusMap[data.status] || ['info', data.status];
+      updateStatus(badge, text);
+    }
+
+    if (data?.flight) {
+      updateFlightCard(data.flight);
+    }
+
+    if (data?.agent_response) {
+      appendLog('thought', '🤔', data.agent_response, ts);
+    }
+  }
+
+  function handleAlert(data, ts) {
+    const msg = typeof data === 'string' ? data : (data?.message || JSON.stringify(data));
+    appendLog('alert', '⚠️', msg, ts);
+
+    // Check for departure threshold
+    if (msg.toLowerCase().includes('leave now') || msg.toLowerCase().includes('departure threshold')) {
+      showLeaveNowAlert(msg);
+    }
+  }
+
+  function handleError(data, ts) {
+    const msg = typeof data === 'string' ? data : (data?.message || JSON.stringify(data));
+    appendLog('error', '❌', msg, ts);
+  }
+
+  function handleConfirmRequest(data, ts) {
+    appendLog('system', '📋', 'Agent requests confirmation of flight details');
+    showConfirmCard(data);
+  }
+
+  function handleSleep(data, ts) {
+    const minutes = data?.minutes || 0;
+    const reason = data?.reason || '';
+    updateStatus('sleep', 'Sleeping');
+    appendLog('sleep', '💤', `Sleeping ${minutes} min — ${reason}`, ts);
+
+    const sleepIcon = document.getElementById('sleep-icon');
+    const sleepMsg = document.getElementById('sleep-message');
+    const sleepCountdown = document.getElementById('sleep-countdown');
+    const countdownVal = document.getElementById('countdown-value');
+
+    sleepIcon.textContent = '💤';
+    sleepMsg.textContent = reason;
+    sleepCountdown.style.display = 'block';
+
+    // Start countdown
+    let remaining = minutes * 60;
+    if (countdownInterval) clearInterval(countdownInterval);
+    countdownInterval = setInterval(() => {
+      remaining--;
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        sleepIcon.textContent = '⏰';
+        sleepMsg.textContent = 'Waking up — checking traffic...';
+        sleepCountdown.style.display = 'none';
+        return;
+      }
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      countdownVal.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    }, 1000);
+  }
+
+  // ── Dashboard Updates ─────────────────────────────────────────────────
+
+  function updateFlightCard(flight) {
+    document.getElementById('flight-empty').style.display = 'none';
+    document.getElementById('flight-info').style.display = 'block';
+
+    document.getElementById('origin-code').textContent = flight.origin || '—';
+    document.getElementById('dest-code').textContent = flight.destination || '—';
+    document.getElementById('flight-number').textContent = flight.flight_number || '—';
+    document.getElementById('airline-name').textContent = flight.airline || '—';
+    document.getElementById('gate-info').textContent = flight.gate || '—';
+    document.getElementById('terminal-info').textContent = flight.terminal || '—';
+    document.getElementById('baggage-info').textContent = flight.baggage_count ?? '0';
+
+    // Format departure time
+    const dep = flight.departure_time;
+    if (dep) {
+      try {
+        const d = new Date(dep);
+        document.getElementById('departure-time').textContent =
+          d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) +
+          ' ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      } catch {
+        document.getElementById('departure-time').textContent = dep;
+      }
+    }
+
+    // Show flight status badge
+    const badge = document.getElementById('flight-status-badge');
+    const badgeText = document.getElementById('flight-status-text');
+    badge.style.display = 'inline-flex';
+
+    const status = flight.status || 'tracking';
+    const statusConfig = {
+      'on_time': { class: 'badge-success', text: 'On Time' },
+      'delayed': { class: 'badge-warning', text: 'Delayed' },
+      'diverted': { class: 'badge-error', text: 'Diverted' },
+      'cancelled': { class: 'badge-error', text: 'Cancelled' },
+      'boarding': { class: 'badge-info', text: 'Boarding' },
+    };
+
+    const config = statusConfig[status] || { class: 'badge-info', text: 'Tracking' };
+    badge.className = `badge ${config.class}`;
+    badgeText.textContent = config.text;
+  }
+
+  function updateDashboardFromResult(result) {
+    // Route data
+    if (result.duration_minutes !== undefined) {
+      document.getElementById('eta-value').textContent = `${Math.round(result.duration_minutes)} min`;
+      document.getElementById('route-distance').textContent = `${result.distance_miles || '—'} mi`;
+      document.getElementById('route-api-calls').textContent = result.api_calls_used || '0';
+      document.getElementById('route-timestamp').textContent =
+        new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      // Traffic bar
+      const level = result.traffic_level || 'low';
+      const fill = document.getElementById('traffic-bar-fill');
+      const pct = { low: 25, moderate: 55, heavy: 85 }[level] || 30;
+      fill.style.width = `${pct}%`;
+      fill.className = `traffic-bar-fill${level === 'heavy' ? ' heavy' : ''}`;
+      document.getElementById('traffic-level-text').textContent =
+        level.charAt(0).toUpperCase() + level.slice(1);
+
+      // Update checklist drive time
+      updateCheckItem('check-drive', `${Math.round(result.duration_minutes)} min`);
+    }
+
+    // Terminal data
+    if (result.security_wait_minutes !== undefined) {
+      updateCheckItem('check-security', `${Math.round(result.security_wait_minutes)} min`);
+      updateCheckItem('check-walking', `${Math.round(result.walking_time_minutes)} min`);
+      updateCheckItem('check-buffer', `${Math.round(result.recommended_buffer_minutes)} min`);
+    }
+
+    // Adaptive throttle
+    if (result.recommended_sleep_minutes !== undefined) {
+      const sleepData = {
+        minutes: result.recommended_sleep_minutes,
+        reason: result.reason || '',
+      };
+      handleSleep(sleepData);
+
+      if (result.departure_threshold_breached) {
+        showLeaveNowAlert(result.action_required || 'Departure threshold breached!');
+      }
+    }
+  }
+
+  function updateCheckItem(id, value) {
+    const el = document.getElementById(id);
+    if (el) {
+      const icon = el.querySelector('.check-icon');
+      const valEl = el.querySelector('.check-value');
+      if (icon) { icon.textContent = '✓'; icon.classList.add('checked'); }
+      if (valEl) { valEl.textContent = value; valEl.style.color = 'var(--text-primary)'; }
+    }
+  }
+
+  function showLeaveNowAlert(message) {
+    document.getElementById('leave-now-alert').style.display = 'flex';
+    document.getElementById('leave-now-sub').textContent = message;
+    updateStatus('error', 'LEAVE NOW');
+  }
+
+  function updateStatus(type, text) {
+    const badge = document.getElementById('status-badge');
+    const label = document.getElementById('status-text');
+    const classMap = {
+      'tracking': 'badge-info',
+      'sleep': 'badge-sleep',
+      'warning': 'badge-warning',
+      'error': 'badge-error',
+      'success': 'badge-success',
+      'info': 'badge-info',
+    };
+    badge.className = `badge ${classMap[type] || 'badge-info'}`;
+    label.textContent = text;
+  }
+
+  // ── Agent Log ─────────────────────────────────────────────────────────
+
+  function appendLog(type, icon, message, timestamp, details) {
+    const entry = document.createElement('div');
+    entry.className = `log-entry log-${type} animate-fade-in`;
+
+    const time = timestamp
+      ? new Date(timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      : new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    let html = `
+      <span class="log-time font-mono">${time}</span>
+      <span class="log-icon">${icon}</span>
+      <span class="log-message">${message}</span>
+    `;
+
+    if (details) {
+      html += `<div class="log-details" onclick="this.style.maxHeight = this.style.maxHeight === 'none' ? '120px' : 'none'">${details}</div>`;
+    }
+
+    entry.innerHTML = html;
+    agentLog.appendChild(entry);
+
+    // Auto-scroll if user hasn't scrolled up
+    if (autoScroll) {
+      agentLog.scrollTop = agentLog.scrollHeight;
+    }
+  }
+
+  // Track scroll position for auto-scroll behavior
+  agentLog.addEventListener('scroll', () => {
+    const threshold = 50;
+    autoScroll = (agentLog.scrollHeight - agentLog.scrollTop - agentLog.clientHeight) < threshold;
+  });
+
+  // ── Confirmation Card ─────────────────────────────────────────────────
+
+  function showConfirmCard(data) {
+    const card = document.createElement('div');
+    card.className = 'confirm-card';
+    card.innerHTML = `
+      <h3 class="gradient-text">✈ Confirm Flight Details</h3>
+      <div class="confirm-fields">
+        <div class="confirm-field">
+          <label>Flight</label>
+          <input type="text" id="confirm-flight" value="${data.flight_number || ''}" />
+        </div>
+        <div class="confirm-field">
+          <label>Route</label>
+          <span class="font-mono">${data.origin || '???'} → ${data.destination || '???'}</span>
+        </div>
+        <div class="confirm-field">
+          <label>Departure</label>
+          <input type="text" id="confirm-departure" value="${data.departure_time || ''}" />
+        </div>
+        <div class="confirm-field">
+          <label>Gate</label>
+          <input type="text" id="confirm-gate" value="${data.gate || ''}" />
+        </div>
+        <div class="confirm-field">
+          <label>Bags</label>
+          <input type="number" id="confirm-bags" value="${data.baggage_count || 0}" min="0" max="10" />
+        </div>
+        <div class="confirm-field">
+          <label>Buffer</label>
+          <span class="font-mono">${data.buffer_minutes || 20} min</span>
+        </div>
+        <div class="confirm-field">
+          <label>Phone</label>
+          <input type="tel" id="confirm-phone" placeholder="+1 555 123 4567" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="confirmTracking('${data.session_id || currentSessionId}')">
+          ✓ Confirm & Start Tracking
+        </button>
+        <button class="btn btn-secondary" onclick="this.closest('.confirm-card').remove()">
+          Cancel
+        </button>
+      </div>
+    `;
+    agentLog.appendChild(card);
+    agentLog.scrollTop = agentLog.scrollHeight;
+
+    // Update flight card with extracted data
+    updateFlightCard(data);
+  }
+
+  // ── API Calls ─────────────────────────────────────────────────────────
+
+  async function confirmTracking(sessionId) {
+    const phone = document.getElementById('confirm-phone')?.value || null;
+    try {
+      const resp = await fetch(`${API_BASE}/api/confirm/${sessionId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmed: true, phone_number: phone }),
+      });
+      if (resp.ok) {
+        appendLog('system', '✅', 'Tracking confirmed! Agent is now monitoring your flight.');
+        // Remove confirmation card
+        document.querySelector('.confirm-card')?.remove();
+      }
+    } catch (e) {
+      appendLog('error', '❌', `Failed to confirm: ${e.message}`);
+    }
+  }
+
+  // ── Upload Handler ────────────────────────────────────────────────────
+
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const uploadForm = document.getElementById('upload-form');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('drag-over');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      showPreview(e.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) {
+      showPreview(fileInput.files[0]);
+    }
+  });
+
+  function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const preview = document.getElementById('file-preview');
+      const content = document.getElementById('drop-zone-content');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      content.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  uploadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!fileInput.files.length) return;
+
+    // Show processing state
+    document.getElementById('upload-processing').style.display = 'block';
+    document.getElementById('upload-submit').disabled = true;
+
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+
+    try {
+      const resp = await fetch(`${API_BASE}/api/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!resp.ok) throw new Error(`Upload failed: ${resp.status}`);
+
+      const result = await resp.json();
+      currentSessionId = result.session_id;
+
+      // Connect WebSocket
+      connectWebSocket(currentSessionId);
+
+      // Close modal
+      document.getElementById('upload-dialog').close();
+
+      // Update UI
+      if (result.extracted_data) {
+        updateFlightCard(result.extracted_data);
+      }
+
+      appendLog('system', '📷', `Boarding pass uploaded. Session: ${currentSessionId}`);
+      updateStatus('tracking', 'Processing');
+
+    } catch (e) {
+      appendLog('error', '❌', `Upload failed: ${e.message}`);
+    } finally {
+      document.getElementById('upload-processing').style.display = 'none';
+      document.getElementById('upload-submit').disabled = false;
+    }
+  });
+
+  // ── Demo Mode ─────────────────────────────────────────────────────────
+
+  window.startDemo = async function() {
+    appendLog('system', '🎮', 'Starting demo session...');
+    updateStatus('info', 'Starting...');
+
+    try {
+      const resp = await fetch(`${API_BASE}/api/demo`, { method: 'POST' });
+      if (!resp.ok) throw new Error(`Demo failed: ${resp.status}`);
+
+      const result = await resp.json();
+      currentSessionId = result.session_id;
+
+      // Connect WebSocket
+      connectWebSocket(currentSessionId);
+
+      // Update flight card
+      if (result.flight_data) {
+        updateFlightCard(result.flight_data);
+      }
+
+      appendLog('system', '🎮', `Demo session started: ${currentSessionId}`);
+      updateStatus('tracking', 'Tracking');
+
+    } catch (e) {
+      appendLog('error', '❌', `Demo start failed: ${e.message}`);
+      updateStatus('error', 'Error');
+    }
+  };
+
+  // ── Initialize ────────────────────────────────────────────────────────
+
+  // Check if backend is reachable
+  (async () => {
+    try {
+      const resp = await fetch(`${API_BASE}/`);
+      if (resp.ok) {
+        const data = await resp.json();
+        appendLog('system', '✅', `Backend connected. Demo mode: ${data.demo_mode}`);
+      }
+    } catch {
+      appendLog('system', '⚠️', 'Backend not reachable at localhost:8000. Start the backend first.');
+    }
+  })();
+</script>
